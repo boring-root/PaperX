@@ -1,0 +1,295 @@
+{% extends 'base.html' %}
+{% block main_class %}{% endblock %}
+{% block content %}
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  .auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 25%, #f5f0ff 50%, #fff0f5 75%, #f0f4ff 100%);
+    background-size: 400% 400%;
+    animation: authGradient 18s ease infinite;
+  }
+
+  @keyframes authGradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.04);
+    padding: 44px 36px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .auth-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6, #a855f7);
+  }
+
+  .auth-header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .auth-logo {
+    width: 52px;
+    height: 52px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+  }
+
+  .auth-logo svg {
+    width: 26px;
+    height: 26px;
+    color: #fff;
+  }
+
+  .auth-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e293b;
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+  }
+
+  .auth-subtitle {
+    font-size: 0.875rem;
+    color: #64748b;
+    font-weight: 400;
+    margin: 0;
+  }
+
+  .auth-errors {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    font-size: 0.8rem;
+    color: #dc2626;
+  }
+
+  .auth-errors ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .auth-field {
+    margin-bottom: 16px;
+  }
+
+  .auth-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #334155;
+    margin-bottom: 7px;
+  }
+
+  .auth-input-wrap {
+    position: relative;
+  }
+
+  .auth-input-wrap svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: #94a3b8;
+    pointer-events: none;
+    transition: color 0.2s;
+  }
+
+  .auth-form input[type="text"],
+  .auth-form input[type="password"],
+  .auth-form input[type="email"] {
+    width: 100%;
+    padding: 12px 14px 12px 44px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    color: #1e293b;
+    outline: none;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  .auth-form input::placeholder {
+    color: #cbd5e1;
+  }
+
+  .auth-form input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+  }
+
+  .auth-form input:focus + svg,
+  .auth-input-wrap:focus-within svg {
+    color: #6366f1;
+  }
+
+  .auth-help {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  .auth-submit {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.92rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    margin-top: 8px;
+  }
+
+  .auth-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
+  }
+
+  .auth-submit:active {
+    transform: translateY(0);
+  }
+
+  .auth-footer {
+    text-align: center;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .auth-footer-text {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin: 0;
+  }
+
+  .auth-footer-text a {
+    color: #6366f1;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .auth-footer-text a:hover {
+    color: #4f46e5;
+    text-decoration: underline;
+  }
+
+  @keyframes authFadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .auth-card > * {
+    animation: authFadeUp 0.5s ease both;
+  }
+
+  .auth-header { animation-delay: 0.05s; }
+  .auth-errors { animation-delay: 0.1s; }
+  .auth-form .auth-field { animation-delay: 0.15s; }
+  .auth-submit { animation-delay: 0.25s; }
+  .auth-footer { animation-delay: 0.3s; }
+</style>
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <div class="auth-logo">
+        <svg viewBox="0 0 40 40" width="26" height="26">
+          <text x="20" y="28" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="18" fill="#fff" letter-spacing="-0.5">PX</text>
+        </svg>
+      </div>
+      <h1 class="auth-title">Create your account</h1>
+      <p class="auth-subtitle">Start trading with virtual funds</p>
+    </div>
+
+    {% if form.non_field_errors %}
+    <div class="auth-errors">
+      <ul>{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+
+      {% for field in form %}
+      <div class="auth-field">
+        <label class="auth-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div class="auth-input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            {% if field.name == 'username' %}
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>
+            {% elif 'password' in field.name or 'Password' in field.label %}
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            {% elif 'email' in field.name %}
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline>
+            {% else %}
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            {% endif %}
+          </svg>
+          {{ field }}
+        </div>
+        {% if field.help_text %}
+          <p class="auth-help">{{ field.help_text|safe }}</p>
+        {% endif %}
+        {% if field.errors %}
+        <div class="auth-errors" style="margin-top:6px;">
+          <ul>{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      <button type="submit" class="auth-submit">Create Account</button>
+    </form>
+
+    <div class="auth-footer">
+      <p class="auth-footer-text">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  .crypto-dashboard-main { display: grid; gap: 20px; }
+  .crypto-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    padding: 28px;
+    color: #fff;
+    background:
+      linear-gradient(135deg, rgba(30, 64, 175, 0.90), rgba(109, 40, 217, 0.86)),
+      url("https://images.unsplash.com/photo-1639762681057-408e52192e55?auto=format&fit=crop&w=1600&q=80") center/cover;
+  }
+  .crypto-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.1), rgba(15, 23, 42, 0.35));
+  }
+  .crypto-hero-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+  }
+  .crypto-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.82;
+    margin-bottom: 12px;
+  }
+  .crypto-hero h1 {
+    margin: 0 0 10px;
+    font-size: 2.2rem;
+    font-weight: 800;
+  }
+  .crypto-hero p {
+    margin: 0;
+    max-width: 56ch;
+    line-height: 1.6;
+    opacity: 0.95;
+  }
+  .crypto-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .crypto-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  }
+  .crypto-card-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 8px;
+  }
+  .crypto-card-value {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .crypto-card-copy {
+    margin-top: 8px;
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+  .crypto-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .crypto-action {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .crypto-action:hover {
+    transform: translateY(-2px);
+    border-color: #c7d2fe;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    color: inherit;
+  }
+  .crypto-action-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 6px;
+  }
+  .crypto-action-copy {
+    font-size: 0.9rem;
+    color: #64748b;
+    line-height: 1.5;
+  }
+  .crypto-table-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  }
+  .crypto-table-card h3 {
+    margin: 0 0 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+</style>
+
+<div class="crypto-dashboard-main">
+    <section class="crypto-hero">
+      <div class="crypto-hero-inner">
+        <div class="crypto-kicker">PaperX Crypto Side</div>
+        <h1>Crypto dashboard</h1>
+        <p>
+          This is your crypto home base. Jump into chart analysis, crypto news analysis,
+          watchlists, and holdings without getting mixed into the stock workflow.
+        </p>
+      </div>
+    </section>
+
+    <section class="crypto-metrics">
+      <div class="crypto-card">
+        <div class="crypto-card-label">Crypto Balance</div>
+        <div class="crypto-card-value" id="crypto-balance">${{ user.crypto_balance }}</div>
+        <div class="crypto-card-copy">Separate virtual capital reserved for the crypto side.</div>
+      </div>
+      <div class="crypto-card">
+        <div class="crypto-card-label">Open Positions</div>
+        <div class="crypto-card-value" id="crypto-open-positions">-</div>
+        <div class="crypto-card-copy">Active crypto positions currently held in the portfolio.</div>
+      </div>
+      <div class="crypto-card">
+        <div class="crypto-card-label">Profit / Loss</div>
+        <div class="crypto-card-value" id="crypto-pnl">-</div>
+        <div class="crypto-card-copy">Live crypto-side P&amp;L based on current holdings value.</div>
+      </div>
+      <div class="crypto-card">
+        <div class="crypto-card-label">Holdings Value</div>
+        <div class="crypto-card-value" id="crypto-holdings-value">-</div>
+        <div class="crypto-card-copy">Current total market value of open crypto holdings.</div>
+      </div>
+    </section>
+
+    <section class="crypto-actions">
+      <a class="crypto-action" href="{% url 'analysis_page' %}?market=crypto">
+        <div class="crypto-action-title">Crypto Analysis</div>
+        <div class="crypto-action-copy">Open charts, fundamentals, price action, and symbol search for crypto pairs.</div>
+      </a>
+      <a class="crypto-action" href="{% url 'crypto_news_analysis_page' %}">
+        <div class="crypto-action-title">Crypto News</div>
+        <div class="crypto-action-copy">Run separate crypto news sentiment analysis without crossing into stock news.</div>
+      </a>
+      <a class="crypto-action" href="{% url 'watchlist_page' %}?market=crypto">
+        <div class="crypto-action-title">Crypto Watchlist</div>
+        <div class="crypto-action-copy">Track selected crypto symbols and keep your crypto watchlists separate.</div>
+      </a>
+      <a class="crypto-action" href="{% url 'holdings_page' %}?market=crypto">
+        <div class="crypto-action-title">Crypto Holdings</div>
+        <div class="crypto-action-copy">Review crypto positions and the crypto-side portfolio balance.</div>
+      </a>
+      <a class="crypto-action" href="{% url 'orders_page' %}?market=crypto">
+        <div class="crypto-action-title">Crypto Orders</div>
+        <div class="crypto-action-copy">Open the crypto orders and recent trades view from the crypto side.</div>
+      </a>
+    </section>
+
+    <section class="crypto-table-card">
+      <h3>Holdings</h3>
+      <div class="small text-muted mb-3">Open crypto holdings with quick P&amp;L visibility.</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0" id="crypto-holdings-table">
+          <thead>
+            <tr><th>Symbol</th><th>Qty</th><th>Avg Buy</th><th>P&amp;L</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="crypto-table-card">
+      <h3>Recent Trades</h3>
+      <div class="small text-muted mb-3">Most recent executed and pending crypto-side trade activity.</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0" id="crypto-recent-trades">
+          <thead>
+            <tr><th>Time</th><th>Symbol</th><th>Action</th><th>Qty</th><th>Price</th><th>Status</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/crypto-dashboard.js?v=20260508b"></script>
+{% endblock %}

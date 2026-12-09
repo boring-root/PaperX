@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <h3 class="mb-1">IPO Market</h3>
+        <div class="text-muted small">NSE and BSE public issue tracker with company details.</div>
+      </div>
+      <div class="d-flex gap-2 align-items-center flex-wrap">
+        <select id="ipo-exchange" class="form-select form-select-sm" style="width: 120px;">
+          <option value="all">All</option>
+          <option value="NSE">NSE</option>
+          <option value="BSE">BSE</option>
+        </select>
+        <select id="ipo-status" class="form-select form-select-sm" style="width: 140px;">
+          <option value="all">All status</option>
+          <option value="open">Open</option>
+          <option value="upcoming">Upcoming</option>
+          <option value="closed">Closed</option>
+          <option value="listed">Listed</option>
+        </select>
+        <input id="ipo-search" class="form-control form-control-sm" placeholder="Search company, symbol, sector" style="width: 260px;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3" id="ipo-summary">
+  <div class="col-md-3"><div class="card card-body py-2"><small class="text-muted">Total Issues</small><strong id="ipo-total">-</strong></div></div>
+  <div class="col-md-3"><div class="card card-body py-2"><small class="text-muted">Open</small><strong id="ipo-open">-</strong></div></div>
+  <div class="col-md-3"><div class="card card-body py-2"><small class="text-muted">Upcoming</small><strong id="ipo-upcoming">-</strong></div></div>
+  <div class="col-md-3"><div class="card card-body py-2"><small class="text-muted">Closed</small><strong id="ipo-closed">-</strong></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="mb-0">IPO List</h5>
+          <span id="ipo-status-text" class="small text-muted"></span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle" id="ipo-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Exchange</th>
+                <th>Status</th>
+                <th>Price Band</th>
+                <th>Lot</th>
+                <th>Issue Size</th>
+                <th>Dates</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card ipo-detail-panel">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <h5 id="ipo-detail-company" class="mb-1">Select an IPO</h5>
+            <div id="ipo-detail-symbol" class="text-muted small">Company details will appear here.</div>
+          </div>
+          <span id="ipo-detail-badge" class="badge text-bg-secondary">-</span>
+        </div>
+
+        <div class="row g-2 mt-3">
+          <div class="col-6"><small class="text-muted">Sector</small><div id="ipo-detail-sector" class="fw-semibold">-</div></div>
+          <div class="col-6"><small class="text-muted">Issue Type</small><div id="ipo-detail-type" class="fw-semibold">-</div></div>
+          <div class="col-6"><small class="text-muted">Price Band</small><div id="ipo-detail-price" class="fw-semibold">-</div></div>
+          <div class="col-6"><small class="text-muted">Lot Size</small><div id="ipo-detail-lot" class="fw-semibold">-</div></div>
+          <div class="col-6"><small class="text-muted">Issue Size</small><div id="ipo-detail-size" class="fw-semibold">-</div></div>
+          <div class="col-6"><small class="text-muted">Listing</small><div id="ipo-detail-listing" class="fw-semibold">-</div></div>
+        </div>
+
+        <hr>
+        <small class="text-muted">About</small>
+        <p id="ipo-detail-about" class="mt-1 mb-3">Choose a row from the table.</p>
+
+        <small class="text-muted">Key Strengths</small>
+        <ul id="ipo-detail-strengths" class="mb-3 ps-3"></ul>
+
+        <small class="text-muted">Key Risks</small>
+        <ul id="ipo-detail-risks" class="mb-3 ps-3"></ul>
+
+        <div class="small text-muted">
+          <div><strong>Registrar:</strong> <span id="ipo-detail-registrar">-</span></div>
+          <div><strong>Lead Manager:</strong> <span id="ipo-detail-manager">-</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/ipo.js?v=20260506a"></script>{% endblock %}

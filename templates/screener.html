@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  /* Premium Institutional Screener Styling */
+  :root {
+    --accent-blue: #2563eb;
+    --midnight: #0f172a;
+    --slate-text: #64748b;
+  }
+  
+  .screener-container {
+    animation: fadeIn 0.4s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .screener-header {
+    background: linear-gradient(135deg, var(--midnight) 0%, #1e293b 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+    backdrop-filter: blur(8px);
+  }
+
+  .condition-pill {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1rem;
+    transition: all 0.2s ease;
+  }
+  .condition-pill:hover {
+    border-color: var(--accent-blue);
+    background: #f8fafc;
+  }
+
+  .btn-run-query {
+    background: var(--accent-blue);
+    border: none;
+    font-weight: 700;
+    padding: 0.8rem 2rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    transition: all 0.2s ease;
+  }
+  .btn-run-query:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(37, 99, 235, 0.3);
+    background: #1d4ed8;
+  }
+
+  .table th {
+    background-color: #f8fafc;
+    color: var(--slate-text);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    padding: 1rem 0.5rem;
+    border-bottom: 2px solid #f1f5f9;
+  }
+
+  .table td {
+    padding: 1rem 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .symbol-badge {
+    background: #eff6ff;
+    color: var(--accent-blue);
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+</style>
+
+<div class="screener-container">
+  <div class="screener-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-4">
+    <div>
+      <h2 class="mb-1 fw-bold"><i class="bi bi-cpu-fill me-2 text-info"></i>Quantum Screener</h2>
+      <p class="mb-0 text-info opacity-75 small fw-semibold">Intraday algorithmic stock discovery engine</p>
+    </div>
+    <div class="d-flex align-items-center gap-4 flex-wrap">
+      <div class="bg-white rounded-pill p-1 shadow-sm d-flex align-items-center">
+        <span class="text-dark small fw-bold px-3">PROVIDER</span>
+        <div class="btn-group btn-group-sm" id="provider-toggle">
+          <button class="btn btn-dark active rounded-pill px-3" data-provider="yfinance">yFinance</button>
+          <button class="btn btn-outline-dark border-0 rounded-pill px-3" data-provider="twelvedata">Twelve Data</button>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2 text-white">
+        <span class="small fw-bold opacity-75">LIMIT</span>
+        <select id="scr-page-size" class="form-select form-select-sm border-0 rounded-pill fw-bold" style="width:70px;">
+          <option value="10">10</option>
+          <option value="25" selected>25</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="card glass-card border-0 h-100">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="mb-0 fw-bold text-dark">Condition Logic</h5>
+            <div class="d-flex gap-2">
+              <button id="scr-add-condition" class="btn btn-sm btn-outline-primary fw-bold px-3"><i class="bi bi-plus-lg me-1"></i>Add</button>
+              <button id="scr-clear-conditions" class="btn btn-sm btn-outline-danger fw-bold px-3"><i class="bi bi-x-lg me-1"></i>Reset</button>
+            </div>
+          </div>
+          
+          <div id="scr-conditions" class="d-grid gap-3"></div>
+
+          <div class="mt-4 pt-4 border-top">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="small fw-bold text-muted text-uppercase letter-spacing-1">Expression Output</label>
+              <span id="scr-status" class="badge rounded-pill bg-light text-dark fw-bold">Ready</span>
+            </div>
+            <textarea id="scr-query" class="form-control bg-light border-0" rows="2" readonly style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: #1e293b; resize: none;"></textarea>
+            
+            <div class="mt-4">
+              <button id="scr-run" class="btn btn-primary btn-run-query w-100 d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-lightning-charge-fill"></i>
+                EXECUTE REAL-TIME SCAN
+              </button>
+            </div>
+            <div id="scr-progress-wrap" class="progress mt-3 d-none" style="height: 4px;" role="progressbar">
+              <div id="scr-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated bg-info" style="width:0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card h-100 border-0 shadow-sm" style="background: #f8fafc; border-radius: 16px;">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-info-circle-fill me-2 text-primary"></i>Logic Help</h5>
+          <div class="vstack gap-3">
+            <div class="p-3 bg-white rounded-3 border">
+              <div class="small fw-bold text-primary mb-1">GROWTH SCAN</div>
+              <div class="small font-monospace">Change % > 2 AND LTP < 500</div>
+            </div>
+            <div class="p-3 bg-white rounded-3 border">
+              <div class="small fw-bold text-success mb-1">STRENGTH SCAN</div>
+              <div class="small font-monospace">From 52W High >= 0.9 AND LTP > DMA 50</div>
+            </div>
+            <div class="p-3 bg-white rounded-3 border">
+              <div class="small fw-bold text-warning mb-1">VOLUME SCAN</div>
+              <div class="small font-monospace">Volume > 1000000 AND Sector = Technology</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card glass-card border-0 mb-5">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="scr-table">
+          <thead>
+            <tr>
+              <th class="ps-4">Rank</th>
+              <th>Security</th>
+              <th role="button" data-sort-key="sector" class="text-nowrap">Sector <span data-sort-indicator="sector"></span></th>
+              <th role="button" data-sort-key="current_price" class="text-nowrap text-end">Price <span data-sort-indicator="current_price"></span></th>
+              <th role="button" data-sort-key="change_pct" class="text-nowrap text-end">Day Chg <span data-sort-indicator="change_pct"></span></th>
+              <th role="button" data-sort-key="volume" class="text-nowrap text-end">Volume <span data-sort-indicator="volume"></span></th>
+              <th role="button" data-sort-key="from_52w_high" class="text-nowrap text-end">52W Range <span data-sort-indicator="from_52w_high"></span></th>
+              <th role="button" data-sort-key="dma50" class="text-nowrap text-end pe-4">Trend <span data-sort-indicator="dma50"></span></th>
+            </tr>
+          </thead>
+          <tbody class="border-top-0"></tbody>
+        </table>
+      </div>
+      <div class="p-4 d-flex justify-content-between align-items-center border-top">
+        <div id="scr-page-info" class="text-muted small fw-bold">0 securities found</div>
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-outline-secondary px-3 fw-bold" id="scr-prev">PREV</button>
+          <button class="btn btn-outline-secondary px-3 fw-bold" id="scr-next">NEXT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/screener.js?v=20260508f"></script>{% endblock %}
+

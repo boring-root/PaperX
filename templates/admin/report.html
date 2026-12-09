@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Platform Report</h2>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <a href="{% url 'admin_user_analytics_page' %}" class="text-decoration-none">
+      <div class="card bg-primary text-white h-100 shadow-sm transition-hover">
+        <div class="card-body">
+          <h6 class="card-title text-uppercase text-white-50">Total Users</h6>
+          <h2 class="display-5 mb-0" id="total-users">-</h2>
+        </div>
+      </div>
+    </a>
+  </div>
+  
+  <div class="col-md-4">
+    <a href="{% url 'admin_trade_analytics_page' %}" class="text-decoration-none">
+      <div class="card bg-success text-white h-100 shadow-sm transition-hover">
+        <div class="card-body">
+          <h6 class="card-title text-uppercase text-white-50">Total Trades</h6>
+          <h2 class="display-5 mb-0" id="total-trades">-</h2>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-4">
+    <a href="{% url 'admin_feedback_page' %}" class="text-decoration-none">
+      <div class="card bg-info text-white h-100 shadow-sm transition-hover">
+        <div class="card-body">
+          <h6 class="card-title text-uppercase text-white-50">User Feedback</h6>
+          <h2 class="display-5 mb-0" id="total-feedbacks">-</h2>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card h-100 shadow-sm transition-hover">
+      <div class="card-body">
+        <h6 class="card-title text-uppercase text-muted">Realised P&L</h6>
+        <h2 class="display-5 mb-0" id="realised-pnl">-</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100 shadow-sm transition-hover">
+      <div class="card-body">
+        <h6 class="card-title text-uppercase text-muted">Unrealised P&L</h6>
+        <h2 class="display-5 mb-0" id="unrealised-pnl">-</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.transition-hover { transition: transform 0.2s; }
+.transition-hover:hover { transform: translateY(-5px); }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  fetch('/api/admin/report/').then(r => r.json()).then(data => {
+    document.getElementById('total-users').innerText = data.total_users;
+    document.getElementById('total-trades').innerText = data.total_trades;
+    document.getElementById('total-feedbacks').innerText = data.total_feedbacks;
+
+    const fmtPnL = (v) => (v >= 0 ? '+' : '') + '₹' + Number(v).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const rpEl = document.getElementById('realised-pnl');
+    rpEl.innerText = fmtPnL(data.realised_pnl);
+    rpEl.classList.toggle('text-success', data.realised_pnl >= 0);
+    rpEl.classList.toggle('text-danger', data.realised_pnl < 0);
+
+    const upEl = document.getElementById('unrealised-pnl');
+    upEl.innerText = fmtPnL(data.unrealised_pnl);
+    upEl.classList.toggle('text-success', data.unrealised_pnl >= 0);
+    upEl.classList.toggle('text-danger', data.unrealised_pnl < 0);
+  });
+</script>
+{% endblock %}

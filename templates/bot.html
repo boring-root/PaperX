@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center">
+      <h4 class="mb-0">Trading Bot (Paper Only)</h4>
+      <span id="bot-state" class="badge text-bg-secondary">Stopped</span>
+    </div>
+    <div class="row g-2 mt-2">
+      <div class="col-md-4">
+        <label class="form-label">Bot Profile</label>
+        <select id="bot-profile-select" class="form-select"></select>
+      </div>
+      <div class="col-md-8 d-flex align-items-end gap-2">
+        <button id="bot-profile-create" class="btn btn-outline-primary" type="button">Create Profile</button>
+        <button id="bot-profile-delete" class="btn btn-outline-danger" type="button">Delete Profile</button>
+      </div>
+    </div>
+    <div class="row g-2 mt-2">
+      <div class="col-md-3">
+        <label class="form-label">Strategy</label>
+        <select id="bot-strategy" class="form-select">
+          <option value="">Select strategy</option>
+          <option value="ema_cross">EMA Cross (15m)</option>
+          <option value="trend_pullback">Trend Pullback (Swing)</option>
+          <option value="ai_custom">AI Custom Strategy</option>
+        </select>
+      </div>
+      <div class="col-md-5 position-relative">
+        <label class="form-label">Symbols</label>
+        <input id="bot-symbol-search" class="form-control" placeholder="Search and add symbols (e.g. TCS, INFY)">
+        <div class="form-text">
+          Select symbols manually for EMA Cross and Trend Pullback. AI Custom can auto-pick NSE/BSE symbols only when you leave this empty and your prompt does not name any symbols.
+        </div>
+        <div id="bot-symbol-results" class="list-group position-absolute w-100 mt-1 shadow-sm" style="z-index:40;"></div>
+        <div id="bot-symbol-chips" class="d-flex flex-wrap gap-2 mt-2"></div>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Order Qty</label>
+        <input id="bot-qty" type="number" min="1" class="form-control" value="1">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Poll Seconds</label>
+        <input id="bot-poll" type="number" min="20" max="300" class="form-control" value="60">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Max Daily Loss (₹)</label>
+        <input id="bot-max-loss" type="number" min="1" class="form-control" value="500">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Max Open Positions</label>
+        <input id="bot-max-pos" type="number" min="1" class="form-control" value="5">
+      </div>
+      <div class="col-md-6 d-flex align-items-end gap-2">
+        <button id="bot-save" class="btn btn-outline-primary">Save Config</button>
+        <button id="bot-start" class="btn btn-success">Start Bot</button>
+        <button id="bot-pause" class="btn btn-warning">Pause Bot</button>
+        <button id="bot-resume" class="btn btn-info">Resume Bot</button>
+        <button id="bot-stop" class="btn btn-danger">Stop Bot</button>
+        <button id="bot-delete" class="btn btn-outline-danger">Delete Strategy/Bot</button>
+      </div>
+      <div class="col-12" id="bot-custom-prompt-wrap" style="display:none;">
+        <label class="form-label">AI Strategy Prompt</label>
+        <textarea id="bot-custom-prompt" class="form-control" rows="6" placeholder="Paste full strategy/system prompt here. The bot will evaluate BUY/WAIT/REJECT each cycle using this prompt."></textarea>
+      </div>
+    </div>
+    <div id="bot-status" class="small text-muted mt-2"></div>
+    <div id="bot-last-status" class="small text-muted"></div>
+    <div class="accordion accordion-flush mt-3 border rounded" id="bot-guide-accordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="bot-guide-heading">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#bot-guide-collapse" aria-expanded="false" aria-controls="bot-guide-collapse">
+            Trading Bot Setup Guide
+          </button>
+        </h2>
+        <div id="bot-guide-collapse" class="accordion-collapse collapse" aria-labelledby="bot-guide-heading" data-bs-parent="#bot-guide-accordion">
+          <div class="accordion-body">
+            <p class="mb-2"><strong>What this page does:</strong> it lets you build a paper-trading bot configuration, save it, and run timed strategy checks on the symbols you choose.</p>
+            <ol class="mb-3">
+              <li><strong>Create or choose a profile.</strong> Use profiles if you want separate setups for intraday, swing, or AI custom ideas.</li>
+              <li><strong>Pick a strategy.</strong> Use <strong>EMA Cross</strong> for simple 15-minute trend signals, <strong>Trend Pullback</strong> for swing-style pullback entries, or <strong>AI Custom Strategy</strong> when you want the bot to follow your own rules.</li>
+              <li><strong>Add symbols if your strategy needs them.</strong> Search and add symbols like <code>TCS</code>, <code>INFY</code>, or <code>RELIANCE</code>. The app resolves them to NSE/BSE cash-market symbols such as <code>TCS.NS</code>.</li>
+              <li><strong>Set risk controls.</strong> Choose order quantity, polling interval, max daily loss, and max open positions before starting the bot.</li>
+              <li><strong>For AI Custom, paste your strategy prompt.</strong> Describe entry rules, exit rules, filters, timeframe, and risk logic in plain language.</li>
+              <li><strong>Save Config.</strong> This stores the current setup before you run it.</li>
+              <li><strong>Start Bot.</strong> The bot begins checking the configured setup every <code>Poll Seconds</code>.</li>
+              <li><strong>Watch Bot Activity.</strong> Use the activity table to see what the bot evaluated, skipped, or executed during paper trading.</li>
+            </ol>
+            <p class="mb-2"><strong>Do I need to choose symbols manually?</strong></p>
+            <ul class="mb-3">
+              <li><strong>Yes</strong> for <strong>EMA Cross</strong> and <strong>Trend Pullback</strong>. These strategies expect you to choose the stocks yourself.</li>
+              <li><strong>Usually yes</strong> for <strong>AI Custom</strong> if you already know the stocks you want.</li>
+              <li><strong>Automatic symbol picking happens only in one case:</strong> when you use <strong>AI Custom</strong>, leave the symbol list empty, and your prompt also does not mention any specific stock symbols. In that case the assistant may pick eligible NSE/BSE symbols on its own.</li>
+            </ul>
+            <p class="mb-2"><strong>Recommended first run:</strong></p>
+            <ol class="mb-3">
+              <li>Select <strong>EMA Cross</strong>.</li>
+              <li>Add 1 to 3 liquid symbols such as <code>TCS</code>, <code>INFY</code>, or <code>RELIANCE</code>.</li>
+              <li>Set <code>Order Qty</code> to <code>1</code> and <code>Poll Seconds</code> to <code>60</code>.</li>
+              <li>Set a strict <code>Max Daily Loss</code>.</li>
+              <li>Click <strong>Save Config</strong>, then <strong>Start Bot</strong>.</li>
+              <li>Open <strong>Bot Activity</strong> after a minute or two to confirm it is evaluating symbols.</li>
+            </ol>
+            <p class="mb-2"><strong>Example starter strategy: EMA Cross on TCS and INFY</strong></p>
+            <ol class="mb-3">
+              <li>Open the page and keep the default profile or create a new profile named <strong>EMA Starter</strong>.</li>
+              <li>In <strong>Strategy</strong>, select <strong>EMA Cross (15m)</strong>.</li>
+              <li>In <strong>Symbols</strong>, search <code>TCS</code> and click it, then search <code>INFY</code> and click it.</li>
+              <li>Set <strong>Order Qty</strong> to <code>1</code>.</li>
+              <li>Set <strong>Poll Seconds</strong> to <code>60</code>.</li>
+              <li>Set <strong>Max Daily Loss</strong> to <code>500</code>.</li>
+              <li>Set <strong>Max Open Positions</strong> to <code>2</code>.</li>
+              <li>Click <strong>Save Config</strong>. You should see a save confirmation in the status area.</li>
+              <li>Click <strong>Start Bot</strong>. The state badge should change to <strong>Running</strong>.</li>
+              <li>Wait at least one polling cycle, then check <strong>Bot Activity</strong>. You should see logs showing whether the bot evaluated, skipped, or placed a paper trade for <code>TCS.NS</code> and <code>INFY.NS</code>.</li>
+              <li>If you want to stop it, click <strong>Pause Bot</strong> for a temporary stop or <strong>Stop Bot</strong> to fully stop the current run.</li>
+            </ol>
+            <p class="mb-2"><strong>Example starter strategy: AI Custom on RELIANCE and HDFCBANK</strong></p>
+            <ol class="mb-0">
+              <li>Create a new profile named <strong>AI Custom Starter</strong>.</li>
+              <li>In <strong>Strategy</strong>, select <strong>AI Custom Strategy</strong>.</li>
+              <li>In <strong>Symbols</strong>, search and add <code>RELIANCE</code> and <code>HDFCBANK</code>.</li>
+              <li>In <strong>Order Qty</strong>, set <code>1</code>.</li>
+              <li>In <strong>Poll Seconds</strong>, set <code>60</code>.</li>
+              <li>In <strong>Max Daily Loss</strong>, set <code>500</code>.</li>
+              <li>In <strong>Max Open Positions</strong>, set <code>2</code>.</li>
+              <li>In <strong>AI Strategy Prompt</strong>, paste this example:
+                <div class="mt-2 p-2 border rounded bg-light"><code>You are a paper trading assistant for NSE stocks. Review only the provided symbols. Buy only when the trend is bullish, price is above the short-term moving average, and momentum is improving. Reject weak or unclear setups. Avoid chasing extended candles. Prefer one clean setup at a time. Use conservative decisions and return BUY, WAIT, or REJECT.</code></div>
+              </li>
+              <li>Click <strong>Save Config</strong>.</li>
+              <li>Click <strong>Start Bot</strong>.</li>
+              <li>After one or two polling cycles, open <strong>Bot Activity</strong> and check whether the AI strategy logged a decision for <code>RELIANCE.NS</code> and <code>HDFCBANK.NS</code>.</li>
+              <li>If the prompt feels too broad, tighten it by adding timeframe, entry filters, stop-loss logic, or a rule like “do not buy if RSI is overextended.”</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h5 class="mb-2">Bot Assistant</h5>
+    <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+      <label class="form-label mb-0 small text-muted" for="bot-model-select">Model</label>
+      <select id="bot-model-select" class="form-select form-select-sm" style="width: 190px;">
+        <option value="qwen2.5:3b">qwen2.5:3b</option>
+        <option value="llama3.2:3b">llama3.2:3b</option>
+        <option value="mistral:7b">mistral:7b</option>
+      </select>
+      <div id="bot-chat-provider" class="small text-muted">AI provider: local parser</div>
+      <span id="bot-ollama-badge" class="badge text-bg-secondary">Ollama: checking...</span>
+      <button id="bot-ollama-check" class="btn btn-sm btn-outline-secondary" type="button">Check Now</button>
+    </div>
+    <div id="bot-chat-log" class="border rounded p-2 mb-2" style="height:220px;overflow:auto;background:#fafafa;"></div>
+    <div class="input-group">
+      <input id="bot-chat-input" class="form-control" placeholder='Try: "add symbol tcs", "set qty 2", "start bot"'>
+      <button id="bot-chat-send" class="btn btn-primary" type="button">Send</button>
+    </div>
+    <div id="bot-chat-loading" class="small text-muted mt-1 d-none">Bot is thinking...</div>
+    <div class="small text-muted mt-1">Commands: help, add/remove symbol, set qty/poll/loss/max positions, select strategy, save, start, pause, resume, stop, show config. For symbol selection: choose them manually for EMA Cross and Trend Pullback; AI Custom auto-picks NSE/BSE symbols only when no symbols are provided and the prompt does not specify symbols.</div>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h5 class="mb-2">Strategy Catalog</h5>
+    <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead>
+          <tr>
+            <th>Strategy</th>
+            <th>Type</th>
+            <th>Timeframe</th>
+            <th>Status</th>
+            <th>Description</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="bot-strategy-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h5 class="mb-2">Bot Activity</h5>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead><tr><th>Time</th><th>Level</th><th>Symbol</th><th>Action</th><th>Message</th></tr></thead>
+        <tbody id="bot-log-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/bot.js?v=20260506a"></script>{% endblock %}

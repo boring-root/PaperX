@@ -1,0 +1,269 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Trading</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{% static 'css/site.css' %}?v=20260304e" rel="stylesheet">
+  <style>
+    .crypto-app-shell {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .crypto-app-main {
+      min-width: 0;
+    }
+    .crypto-watch-column {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      position: sticky;
+      top: 16px;
+    }
+    .crypto-watch-head {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .crypto-watch-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    .crypto-watch-search { position: relative; }
+    .crypto-watch-search-results {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 20;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.10);
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .crypto-watch-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .crypto-watch-name {
+      font-size: 0.82rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .crypto-watch-body {
+      max-height: calc(100vh - 260px);
+      overflow-y: auto;
+    }
+    .crypto-watch-empty {
+      padding: 24px 18px;
+      color: #94a3b8;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .crypto-watch-row {
+      padding: 14px 18px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .crypto-watch-row:last-child { border-bottom: none; }
+    .crypto-watch-symbol {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .crypto-watch-exchange {
+      font-size: 0.7rem;
+      color: #64748b;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .crypto-watch-price {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0f172a;
+      text-align: right;
+    }
+    .crypto-watch-change {
+      font-size: 0.8rem;
+      text-align: right;
+    }
+    .crypto-watch-change.pos { color: #16a34a; }
+    .crypto-watch-change.neg { color: #dc2626; }
+    .crypto-search-result {
+      width: 100%;
+      border: none;
+      background: #fff;
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .crypto-search-result:last-child { border-bottom: none; }
+    .crypto-search-result:hover { background: #f8fafc; }
+    @media (max-width: 991px) {
+      .crypto-app-shell { grid-template-columns: 1fr; }
+      .crypto-watch-column { position: static; }
+      .crypto-watch-body { max-height: none; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  {% with current_route=request.resolver_match.url_name %}
+  <nav class="navbar navbar-expand-lg navbar-light" style="background-color: #2394f08f; border-bottom: 1px solid #b8d8b8;">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="{% url 'dashboard' %}">PaperX</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNavbar">
+        <ul class="navbar-nav me-auto">
+          {% if user.is_authenticated %}
+          {% if user.role == 'trader' %}
+          {% if current_route == 'dashboard' %}
+          {% elif market_mode == 'crypto' %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'crypto_dashboard_page' %}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'analysis_page' %}?market=crypto">Crypto</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'crypto_news_analysis_page' %}">News</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'watchlist_page' %}?market=crypto">Crypto Watchlist</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'holdings_page' %}?market=crypto">Crypto Holdings</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'orders_page' %}?market=crypto">Orders</a></li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'stock_dashboard_page' %}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'screener_page' %}">Screener</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'analysis_page' %}?market=stock">Stocks</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'news_analysis_page' %}">News</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'bot_page' %}">Trading Bot</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'ipo_page' %}">IPO</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'holdings_page' %}">Holdings</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'orders_page' %}">Orders</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'history_page' %}">History</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#feedbackModal">Feedback</a></li>
+          {% endif %}
+          {% endif %}
+          {% if user.role == 'admin' or user.is_staff %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'admin_users_page' %}">Users</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'admin_trades_page' %}">Trades</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'admin_leaderboard_page' %}">Leaderboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'admin_report_page' %}">Report</a></li>
+          {% endif %}
+          {% endif %}
+        </ul>
+        <ul class="navbar-nav align-items-center gap-2">
+          {% if user.is_authenticated %}
+          {% if user.role == 'trader' %}
+          {% if current_route == 'dashboard' %}
+          {% elif market_mode == 'crypto' %}
+          <li class="nav-item text-dark fw-medium small">${{ user.crypto_balance }}</li>
+          {% else %}
+          <li class="nav-item text-dark fw-medium small">₹{{ user.balance }}</li>
+          {% endif %}
+          {% endif %}
+          <li class="nav-item"><a class="btn btn-outline-dark btn-sm" href="{% url 'logout' %}">Logout</a></li>
+          {% else %}
+          <li class="nav-item"><a class="btn btn-outline-dark btn-sm" href="{% url 'login' %}">Login</a></li>
+          <li class="nav-item"><a class="btn btn-dark btn-sm" href="{% url 'register' %}">Register</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+  {% endwith %}
+
+  <main class="{% block main_class %}container py-4{% endblock %}">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+    {% if user.is_authenticated and user.role == 'trader' and market_mode == 'crypto' and current_route != 'dashboard' %}
+    <div class="crypto-app-shell">
+      {% include 'includes/crypto-sidebar.html' %}
+      <div class="crypto-app-main">
+    {% endif %}
+    {% block content %}{% endblock %}
+    {% if user.is_authenticated and user.role == 'trader' and market_mode == 'crypto' and current_route != 'dashboard' %}
+      </div>
+    </div>
+    {% endif %}
+  </main>
+
+  <!-- Feedback Modal -->
+  <div class="modal fade" id="feedbackModal" tabindex="-1" aria-labelledby="feedbackModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="feedbackModalLabel">Submit Feedback or Complaint</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <textarea id="feedback-message" class="form-control" rows="4" placeholder="How can we improve? Are you experiencing any issues?"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary" onclick="submitFeedback()">Submit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/3.1.1/plotly.min.js"></script>
+  <script>
+    function submitFeedback() {
+      const msg = document.getElementById('feedback-message').value.trim();
+      if(!msg) return alert('Message cannot be empty.');
+      
+      fetch('/api/auth/feedback/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ message: msg })
+      }).then(r => r.json()).then(data => {
+        if(data.error) alert(data.error);
+        else {
+          alert('Feedback submitted successfully!');
+          document.getElementById('feedback-message').value = '';
+          const modal = bootstrap.Modal.getInstance(document.getElementById('feedbackModal'));
+          modal.hide();
+        }
+      });
+    }
+
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+  </script>
+  {% if user.is_authenticated and user.role == 'trader' and market_mode == 'crypto' and current_route != 'dashboard' %}
+  <script src="{% static 'js/crypto-sidebar.js' %}?v=20260509a"></script>
+  {% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

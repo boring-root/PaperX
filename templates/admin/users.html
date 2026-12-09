@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Admin Users</h2>
+<table class="table" id="admin-users"><thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Balance</th><th>Realized P/L</th><th>Unrealized P/L</th><th>Active</th><th>Created</th><th>Actions</th></tr></thead><tbody></tbody></table>
+{% endblock %}
+{% block scripts %}
+<script>
+function fetchUsers() {
+  fetch('/api/admin/users/').then(r=>r.json()).then(rows=>{
+    const tbody = document.querySelector('#admin-users tbody');
+    tbody.innerHTML = '';
+    rows.forEach(u=>{
+      const actionBtn = u.is_active 
+        ? `<button class="btn btn-sm btn-warning" onclick="toggleUser(${u.id}, 'pause')">Pause</button>`
+        : `<button class="btn btn-sm btn-success" onclick="toggleUser(${u.id}, 'resume')">Resume</button>`;
+      const deleteBtn = `<button class="btn btn-sm btn-danger ms-1" onclick="deleteUser(${u.id})">Delete</button>`;
+      
+      tbody.innerHTML += `<tr>
+        <td>${u.id}</td>
+        <td><a href="/admin-panel/users/${u.id}/">${u.username}</a></td>
+        <td>${u.email}</td>
+        <td>${u.balance}</td>
+        <td class="${u.realized_pnl >= 0 ? 'text-success' : 'text-danger'} fw-bold">${u.realized_pnl}</td>
+        <td class="${u.unrealized_pnl >= 0 ? 'text-success' : 'text-danger'} fw-bold">${u.unrealized_pnl}</td>
+        <td>${u.is_active}</td>
+        <td>${new Date(u.created_at).toLocaleString()}</td>
+        <td>${actionBtn}${deleteBtn}</td>
+      </tr>`;
+    });
+  });
+}
+
+function toggleUser(id, action) {
+  fetch(`/api/admin/users/${id}/action/`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+    body: JSON.stringify({ action: action })
+  }).then(() => fetchUsers());
+}
+
+function deleteUser(id) {
+  if(!confirm('Are you sure you want to delete this user?')) return;
+  fetch(`/api/admin/users/${id}/action/`, {
+    method: 'DELETE',
+    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+  }).then(() => fetchUsers());
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+fetchUsers();
+</script>
+{% endblock %}

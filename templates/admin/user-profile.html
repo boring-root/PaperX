@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row mb-3">
+  <div class="col">
+    <h2>User Profile: <span id="profile-username">...</span></h2>
+    <a href="{% url 'admin_users_page' %}" class="btn btn-sm btn-outline-secondary">← Back to Users</a>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body bg-light">
+        <h4>Details</h4>
+        <p class="mb-1"><strong>ID:</strong> <span id="profile-id"></span></p>
+        <p class="mb-1"><strong>Email:</strong> <span id="profile-email"></span></p>
+        <p class="mb-1"><strong>Balance:</strong> ₹<span id="profile-balance"></span></p>
+        <p class="mb-1"><strong>Realized P/L:</strong> ₹<span id="profile-realized"></span></p>
+        <p class="mb-1"><strong>Unrealized P/L:</strong> ₹<span id="profile-unrealized"></span></p>
+        <p class="mb-1"><strong>Status:</strong> <span class="badge" id="profile-status"></span></p>
+        <p class="mb-0"><strong>Joined:</strong> <span id="profile-joined"></span></p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card h-100">
+      <div class="card-body bg-light">
+        <h4>Current Holdings</h4>
+        <table class="table table-sm" id="holdings-table">
+          <thead><tr><th>Symbol</th><th>Qty</th><th>Avg Price</th><th>Current Val</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h4>Trade History</h4>
+<table class="table table-striped" id="trades-table">
+  <thead><tr><th>ID</th><th>Symbol</th><th>Action</th><th>Qty</th><th>Price</th><th>Status</th><th>Time</th></tr></thead>
+  <tbody></tbody>
+</table>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const userId = "{{ user_id }}";
+fetch(`/api/admin/users/${userId}/profile/`)
+  .then(r => r.json())
+  .then(data => {
+    if(data.error) {
+      alert(data.error);
+      return;
+    }
+    const u = data.user;
+    document.getElementById('profile-username').innerText = u.username;
+    document.getElementById('profile-id').innerText = u.id;
+    document.getElementById('profile-email').innerText = u.email;
+    document.getElementById('profile-balance').innerText = parseFloat(u.balance).toFixed(2);
+    
+    const rpnl = parseFloat(u.realized_pnl);
+    const rEl = document.getElementById('profile-realized');
+    rEl.innerText = rpnl.toFixed(2);
+    rEl.className = rpnl >= 0 ? 'text-success fw-bold' : 'text-danger fw-bold';
+
+    const upnl = parseFloat(u.unrealized_pnl);
+    const uEl = document.getElementById('profile-unrealized');
+    uEl.innerText = upnl.toFixed(2);
+    uEl.className = upnl >= 0 ? 'text-success fw-bold' : 'text-danger fw-bold';
+    
+    const statusBadge = document.getElementById('profile-status');
+    statusBadge.innerText = u.is_active ? 'Active' : 'Paused';
+    statusBadge.className = `badge bg-${u.is_active ? 'success' : 'warning text-dark'}`;
+    
+    document.getElementById('profile-joined').innerText = new Date(u.created_at).toLocaleString();
+
+    // Populate Holdings
+    const hTbody = document.querySelector('#holdings-table tbody');
+    data.holdings.forEach(h => {
+      hTbody.innerHTML += `<tr>
+        <td>${h.symbol}</td>
+        <td>${h.quantity}</td>
+        <td>${parseFloat(h.avg_buy_price).toFixed(2)}</td>
+        <td>${parseFloat(h.current_value).toFixed(2)}</td>
+      </tr>`;
+    });
+    if(data.holdings.length === 0) hTbody.innerHTML = '<tr><td colspan="4" class="text-muted">No open positions.</td></tr>';
+
+    // Populate Trades
+    const tTbody = document.querySelector('#trades-table tbody');
+    data.trades.forEach(t => {
+      const rowClass = t.action === 'buy' ? 'text-success' : 'text-danger';
+      tTbody.innerHTML += `<tr>
+        <td>${t.id}</td>
+        <td>${t.symbol}</td>
+        <td class="${rowClass} fw-bold">${t.action.toUpperCase()}</td>
+        <td>${t.quantity}</td>
+        <td>${parseFloat(t.price).toFixed(2)}</td>
+        <td>${t.status}</td>
+        <td>${new Date(t.timestamp).toLocaleString()}</td>
+      </tr>`;
+    });
+    if(data.trades.length === 0) tTbody.innerHTML = '<tr><td colspan="7" class="text-muted">No trade history found.</td></tr>';
+  });
+</script>
+{% endblock %}

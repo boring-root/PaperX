@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'admin_report_page' %}" class="btn btn-outline-secondary btn-sm mb-2">&larr; Back to Report</a>
+  <h2>Trade Analytics</h2>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header bg-light fw-bold">Trending Stocks (By Trade Count)</div>
+      <ul class="list-group list-group-flush" id="trending-list"></ul>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header bg-success text-white fw-bold">Most Bought (By Volume)</div>
+      <ul class="list-group list-group-flush" id="bought-list"></ul>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header bg-danger text-white fw-bold">Most Sold (By Volume)</div>
+      <ul class="list-group list-group-flush" id="sold-list"></ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  fetch('/api/admin/trade-analytics/').then(r => r.json()).then(data => {
+    function populate(id, items, valueKey, label) {
+      const ul = document.getElementById(id);
+      if(!items || items.length === 0) {
+        ul.innerHTML = '<li class="list-group-item text-muted">No data available</li>';
+        return;
+      }
+      items.forEach(i => {
+        ul.innerHTML += `<li class="list-group-item d-flex justify-content-between align-items-center">
+            <strong>${i.symbol}</strong>
+            <span class="badge bg-secondary rounded-pill">${i[valueKey]} ${label}</span>
+          </li>`;
+      });
+    }
+
+    populate('trending-list', data.trending, 'count', 'trades');
+    populate('bought-list', data.most_bought, 'volume', 'qty');
+    populate('sold-list', data.most_sold, 'volume', 'qty');
+  });
+</script>
+{% endblock %}

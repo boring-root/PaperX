@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block main_class %}chooser-main{% endblock %}
+{% block content %}
+<style>
+  .chooser-main { padding: 0 !important; max-width: none !important; }
+  .chooser-shell {
+    min-height: calc(100vh - 58px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .chooser-panel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+    color: #fff;
+    text-decoration: none;
+    overflow: hidden;
+  }
+  .chooser-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.2), rgba(15, 23, 42, 0.75));
+  }
+  .chooser-stock {
+    background:
+      linear-gradient(135deg, rgba(34, 197, 94, 0.30), rgba(15, 118, 110, 0.25)),
+      url("https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1600&q=80") center/cover;
+  }
+  .chooser-crypto {
+    background:
+      linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(124, 58, 237, 0.28)),
+      url("https://images.unsplash.com/photo-1621761191319-c6fb62004040?auto=format&fit=crop&w=1600&q=80") center/cover;
+  }
+  .chooser-content {
+    position: relative;
+    z-index: 1;
+    max-width: 520px;
+  }
+  .chooser-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-bottom: 14px;
+  }
+  .chooser-title {
+    font-size: clamp(2.1rem, 4vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 18px;
+  }
+  .chooser-copy {
+    font-size: 1rem;
+    line-height: 1.6;
+    opacity: 0.95;
+    max-width: 42ch;
+    margin-bottom: 28px;
+  }
+  .chooser-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-weight: 700;
+    backdrop-filter: blur(8px);
+  }
+  .chooser-panel:hover { color: #fff; }
+  .chooser-panel:hover .chooser-cta { background: rgba(255, 255, 255, 0.22); }
+  @media (max-width: 900px) {
+    .chooser-shell { grid-template-columns: 1fr; }
+    .chooser-panel { min-height: 50vh; }
+  }
+</style>
+
+<div class="chooser-shell">
+  <a class="chooser-panel chooser-stock" href="{% url 'stock_dashboard_page' %}">
+    <div class="chooser-content">
+      <div class="chooser-label">PaperX Market Choice</div>
+      <div class="chooser-title">Stocks</div>
+      <div class="chooser-copy">
+        Open the stock trading workspace for analysis, screener research, IPO tracking, bot workflows, holdings, and order activity.
+      </div>
+      <span class="chooser-cta">Enter Stock Side <span aria-hidden="true">→</span></span>
+    </div>
+  </a>
+
+  <a class="chooser-panel chooser-crypto" href="{% url 'crypto_dashboard_page' %}">
+    <div class="chooser-content">
+      <div class="chooser-label">PaperX Market Choice</div>
+      <div class="chooser-title">Crypto</div>
+      <div class="chooser-copy">
+        Open the crypto side for chart analysis, crypto news analysis, watchlists, holdings, and the separate virtual crypto balance flow.
+      </div>
+      <span class="chooser-cta">Enter Crypto Side <span aria-hidden="true">→</span></span>
+    </div>
+  </a>
+</div>
+{% endblock %}

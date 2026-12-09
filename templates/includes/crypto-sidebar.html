@@ -1,0 +1,52 @@
+<aside class="crypto-watch-column">
+  <div class="crypto-watch-head">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div class="crypto-watch-title">Crypto Watchlist</div>
+      <div class="d-flex gap-1">
+        <button id="crypto-wl-rename-btn" class="btn btn-xs btn-outline-secondary" title="Rename watchlist" style="font-size:0.7rem;padding:2px 7px;">✏️</button>
+        <button id="crypto-wl-delete-btn" class="btn btn-xs btn-outline-danger"   title="Delete watchlist" style="font-size:0.7rem;padding:2px 7px;">🗑️</button>
+        <button id="crypto-wl-new-btn"    class="btn btn-xs btn-outline-success"  title="New watchlist"    style="font-size:0.7rem;padding:2px 7px;">＋</button>
+      </div>
+    </div>
+    <div class="crypto-watch-search">
+      <input id="crypto-watch-search" class="form-control" placeholder="Search BTC, ETH, SOL...">
+      <div id="crypto-watch-search-results" class="crypto-watch-search-results d-none"></div>
+    </div>
+    <div class="crypto-watch-meta mt-2">
+      <div id="crypto-watchlist-name" class="crypto-watch-name">Loading watchlist...</div>
+    </div>
+  </div>
+  <div id="crypto-watchlist-body" class="crypto-watch-body">
+    <div class="crypto-watch-empty">Loading crypto watchlist...</div>
+  </div>
+
+  <!-- Quick Trade Modal -->
+  <div id="crypto-trade-modal" style="display:none; position:fixed; inset:0; z-index:1050; background:rgba(0,0,0,0.45); align-items:center; justify-content:center;">
+    <div style="background:#fff; border-radius:12px; padding:24px; width:320px; box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <strong id="crypto-trade-modal-title">Trade</strong>
+        <button onclick="closeCryptoTradeModal()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">×</button>
+      </div>
+      <div class="mb-2">
+        <label style="font-size:0.8rem;font-weight:600;">Quantity</label>
+        <input id="crypto-trade-qty" type="number" min="1" value="1" class="form-control form-control-sm">
+      </div>
+      <div class="mb-2">
+        <label style="font-size:0.8rem;font-weight:600;">Order Type</label>
+        <select id="crypto-trade-order-type" class="form-select form-select-sm">
+          <option value="market">Market</option>
+          <option value="limit">Limit</option>
+        </select>
+      </div>
+      <div class="mb-3" id="crypto-trade-limit-wrap" style="display:none;">
+        <label style="font-size:0.8rem;font-weight:600;">Limit Price ($)</label>
+        <input id="crypto-trade-limit-price" type="number" step="0.01" class="form-control form-control-sm">
+      </div>
+      <div class="d-flex gap-2">
+        <button id="crypto-trade-buy-btn"  class="btn btn-success  btn-sm flex-fill">Buy</button>
+        <button id="crypto-trade-sell-btn" class="btn btn-danger   btn-sm flex-fill">Sell</button>
+      </div>
+      <div id="crypto-trade-status" class="small mt-2 text-center"></div>
+    </div>
+  </div>
+</aside>
